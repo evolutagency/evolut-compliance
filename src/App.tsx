@@ -3,12 +3,10 @@ import type { Session } from "@supabase/supabase-js";
 import { supabase, isAllowedEmail } from "./lib/supabase";
 import Login from "./components/Login";
 import ClaimCheck from "./components/ClaimCheck";
-import Admin from "./components/Admin";
 
 export default function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
-  const [path, setPath] = useState(window.location.pathname);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -18,18 +16,8 @@ export default function App() {
     const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
       setSession(s);
     });
-    const onPop = () => setPath(window.location.pathname);
-    window.addEventListener("popstate", onPop);
-    return () => {
-      sub.subscription.unsubscribe();
-      window.removeEventListener("popstate", onPop);
-    };
+    return () => sub.subscription.unsubscribe();
   }, []);
-
-  function navigate(to: string) {
-    window.history.pushState({}, "", to);
-    setPath(to);
-  }
 
   const shell = (children: React.ReactNode) => <div className="kf">{children}</div>;
 
@@ -46,6 +34,5 @@ export default function App() {
   const signedIn = Boolean(session && isAllowedEmail(email));
 
   if (!signedIn) return shell(<Login />);
-  if (path.startsWith("/admin")) return shell(<Admin email={email!} onNavigate={navigate} />);
-  return shell(<ClaimCheck email={email!} onNavigate={navigate} />);
+  return shell(<ClaimCheck email={email!} />);
 }

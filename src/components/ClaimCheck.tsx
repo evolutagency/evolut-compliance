@@ -40,13 +40,7 @@ function loadCategory(): CategoryKey {
   return "food_supplement";
 }
 
-export default function ClaimCheck({
-  email,
-  onNavigate,
-}: {
-  email: string;
-  onNavigate: (to: string) => void;
-}) {
+export default function ClaimCheck({ email }: { email: string }) {
   const [mode, setMode] = useState<Mode>("phrase");
   const [phrase, setPhrase] = useState("");
   const [url, setUrl] = useState("");
@@ -167,7 +161,7 @@ export default function ClaimCheck({
   }
 
   function mailtoHref(): string {
-    const subject = `ClaimCheck pre-screen — ${selectedMarkets.join(", ")}`;
+    const subject = `Compliance check pre-screen — ${selectedMarkets.join(", ")}`;
     return `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(report())}`;
   }
 
@@ -188,9 +182,6 @@ export default function ClaimCheck({
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <span className="kf-updated">{email}</span>
-          <button className="kf-btn kf-btn-ghost kf-btn-sm" onClick={() => onNavigate("/admin")}>
-            Admin
-          </button>
           <button className="kf-btn kf-btn-ghost kf-btn-sm" onClick={signOut}>
             Sign out
           </button>
@@ -201,7 +192,7 @@ export default function ClaimCheck({
         {/* Header */}
         <div style={{ paddingTop: 22 }}>
           <div className="kf-eyebrow">Internal pre-screen · EU consumer law</div>
-          <h1 className="kf-h1 serif">ClaimCheck</h1>
+          <h1 className="kf-h1 serif">Compliance check</h1>
           <p className="kf-lead">
             Paste a copy fragment or a whole page. Get verdicts mapped to the regulation, in plain
             language. Pre-screening only - not legal sign-off.
