@@ -11,7 +11,7 @@ import {
   type MarketKey,
   type Mode,
 } from "../lib/types";
-import { gold, ink, paper, rule, labelStyle } from "../styles";
+import Logo from "./Logo";
 import FindingCard from "./FindingCard";
 
 const LS_MARKETS = "cc_markets";
@@ -19,9 +19,10 @@ const LS_CATEGORY = "cc_category";
 const RULES_LAST_VERIFIED = "August 2026";
 
 function loadMarkets(): Record<MarketKey, boolean> {
-  const base = Object.fromEntries(
-    MARKET_ORDER.map((k) => [k, k === "EU"]),
-  ) as Record<MarketKey, boolean>;
+  const base = Object.fromEntries(MARKET_ORDER.map((k) => [k, k === "EU"])) as Record<
+    MarketKey,
+    boolean
+  >;
   try {
     const saved = JSON.parse(localStorage.getItem(LS_MARKETS) || "null");
     if (saved && typeof saved === "object") {
@@ -83,10 +84,7 @@ export default function ClaimCheck({
   function toggleSelectAll() {
     const next = !allSelected;
     setMarkets(
-      Object.fromEntries(MARKET_ORDER.map((k) => [k, next])) as Record<
-        MarketKey,
-        boolean
-      >,
+      Object.fromEntries(MARKET_ORDER.map((k) => [k, next])) as Record<MarketKey, boolean>,
     );
   }
 
@@ -101,9 +99,6 @@ export default function ClaimCheck({
 
     try {
       let effectivePageText = pageText.trim();
-
-      // Audit flow: fetch the page server-side first, then pass the extracted
-      // text to /api/check.
       if (mode === "page" && url.trim() && !effectivePageText) {
         setStatusLine("Fetching and reading the page…");
         const page = await fetchPage(url.trim());
@@ -173,9 +168,7 @@ export default function ClaimCheck({
 
   function mailtoHref(): string {
     const subject = `ClaimCheck pre-screen — ${selectedMarkets.join(", ")}`;
-    return `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(
-      report(),
-    )}`;
+    return `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(report())}`;
   }
 
   async function signOut() {
@@ -183,355 +176,266 @@ export default function ClaimCheck({
   }
 
   return (
-    <div style={{ maxWidth: 760, margin: "0 auto", padding: "40px 20px 80px" }}>
+    <>
       {/* Top bar */}
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "flex-end",
-          alignItems: "center",
-          gap: 14,
-          marginBottom: 10,
-          fontSize: 12,
-          color: "#5A6272",
-        }}
-      >
-        <span className="cc-mono">{email}</span>
-        <button className="cc-ghost" onClick={() => onNavigate("/admin")}>
-          Admin
-        </button>
-        <button className="cc-ghost" onClick={signOut}>
-          Sign out
-        </button>
-      </div>
-
-      {/* Header */}
-      <div style={{ borderBottom: `3px double ${ink}`, paddingBottom: 18, marginBottom: 6 }}>
-        <div
-          className="cc-mono"
-          style={{
-            fontSize: 11,
-            letterSpacing: ".18em",
-            color: gold,
-            textTransform: "uppercase",
-            marginBottom: 8,
-          }}
-        >
-          Internal pre-screen · EU consumer law
-        </div>
-        <h1 className="cc-serif" style={{ fontSize: 34, margin: 0, fontWeight: 600, letterSpacing: "-.01em" }}>
-          ClaimCheck
-        </h1>
-        <p style={{ margin: "8px 0 0", fontSize: 14, color: "#5A6272", maxWidth: 560, lineHeight: 1.5 }}>
-          Paste a copy fragment or a whole page. Get verdicts mapped to the regulation, in plain
-          language. Pre-screening only - not legal sign-off.
-        </p>
-      </div>
-      <div
-        className="cc-mono"
-        style={{ fontSize: 10, color: "#8A8F9C", letterSpacing: ".08em", marginBottom: 28 }}
-      >
-        EU: 1924/2006 · UCPD · Omnibus &nbsp;|&nbsp; SE: MFL &nbsp;|&nbsp; NO: kosttilskuddforskriften
-        &nbsp;|&nbsp; CH: PBV · UWG &nbsp;|&nbsp; UK: GB Register · DMCC &nbsp;|&nbsp; US: DSHEA · FTC
-        §5 · ROSCA &nbsp;|&nbsp; CA: NPN · Competition Act
-      </div>
-
-      {/* Mode tabs */}
-      <div style={{ display: "flex", gap: 8, marginBottom: 24 }}>
-        <button
-          className={`cc-tab ${mode === "phrase" ? "active" : ""}`}
-          onClick={() => setMode("phrase")}
-        >
-          Check a phrase
-        </button>
-        <button
-          className={`cc-tab ${mode === "page" ? "active" : ""}`}
-          onClick={() => setMode("page")}
-        >
-          Audit a full page
-        </button>
-      </div>
-
-      {/* Inputs */}
-      <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-        {mode === "phrase" && (
+      <div className="kf-top">
+        <div className="kf-brandmark">
+          <Logo />
           <div>
-            <label style={labelStyle}>Copy fragment</label>
-            <textarea
-              className="cc-input"
-              rows={3}
-              value={phrase}
-              onChange={(e) => setPhrase(e.target.value)}
-              placeholder={`e.g. "The Surgeon's Secret Bundle" or "2+1 FREE - save €59"`}
+            <div className="kf-wordmark">Evolut</div>
+            <div className="kf-sub">CRM · Compliance</div>
+          </div>
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <span className="kf-updated">{email}</span>
+          <button className="kf-btn kf-btn-ghost kf-btn-sm" onClick={() => onNavigate("/admin")}>
+            Admin
+          </button>
+          <button className="kf-btn kf-btn-ghost kf-btn-sm" onClick={signOut}>
+            Sign out
+          </button>
+        </div>
+      </div>
+
+      <div className="kf-shell" style={{ maxWidth: 760 }}>
+        {/* Header */}
+        <div style={{ paddingTop: 22 }}>
+          <div className="kf-eyebrow">Internal pre-screen · EU consumer law</div>
+          <h1 className="kf-h1 serif">ClaimCheck</h1>
+          <p className="kf-lead">
+            Paste a copy fragment or a whole page. Get verdicts mapped to the regulation, in plain
+            language. Pre-screening only - not legal sign-off.
+          </p>
+          <div className="cc-legalstrip">
+            EU: 1924/2006 · UCPD · Omnibus &nbsp;|&nbsp; SE: MFL &nbsp;|&nbsp; NO:
+            kosttilskuddforskriften &nbsp;|&nbsp; CH: PBV · UWG &nbsp;|&nbsp; UK: GB Register · DMCC
+            &nbsp;|&nbsp; US: DSHEA · FTC §5 · ROSCA &nbsp;|&nbsp; CA: NPN · Competition Act
+          </div>
+        </div>
+
+        {/* Mode tabs */}
+        <div className="kf-tabs">
+          <button
+            className={`kf-tab ${mode === "phrase" ? "on" : ""}`}
+            onClick={() => setMode("phrase")}
+          >
+            Check a phrase
+          </button>
+          <button
+            className={`kf-tab ${mode === "page" ? "on" : ""}`}
+            onClick={() => setMode("page")}
+          >
+            Audit a full page
+          </button>
+        </div>
+
+        {/* Inputs */}
+        <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+          {mode === "phrase" && (
+            <div>
+              <div className="kf-flabel">Copy fragment</div>
+              <textarea
+                className="kf-bigarea"
+                style={{ minHeight: 96 }}
+                value={phrase}
+                onChange={(e) => setPhrase(e.target.value)}
+                placeholder={`e.g. "The Surgeon's Secret Bundle" or "2+1 FREE - save €59"`}
+              />
+            </div>
+          )}
+
+          <div>
+            <div className="kf-flabel">
+              Target markets{" "}
+              <span style={{ fontWeight: 400, textTransform: "none", color: "var(--faint)" }}>
+                (select all that apply - divergences are flagged per market)
+              </span>
+            </div>
+            <div className="kf-multi">
+              {MARKET_ORDER.map((k) => (
+                <button
+                  key={k}
+                  className={`kf-tag ${markets[k] ? "on" : ""}`}
+                  aria-pressed={markets[k]}
+                  onClick={() => toggleMarket(k)}
+                >
+                  {MARKET_LABELS[k]}
+                </button>
+              ))}
+              <button className="kf-tag cc-selectall" onClick={toggleSelectAll}>
+                {allSelected ? "Clear all" : "Select all"}
+              </button>
+            </div>
+            {selectedMarkets.length === 0 && (
+              <div className="kf-fhint" style={{ color: "#9B2C43" }}>
+                Select at least one market to run a check.
+              </div>
+            )}
+          </div>
+
+          <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
+            <div style={{ flex: "1 1 220px" }}>
+              <div className="kf-flabel">Product category</div>
+              <select
+                className="kf-select"
+                value={category}
+                onChange={(e) => setCategory(e.target.value as CategoryKey)}
+              >
+                {(Object.entries(CATEGORY_LABELS) as [CategoryKey, string][]).map(([k, v]) => (
+                  <option key={k} value={k}>
+                    {v}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div style={{ flex: "2 1 320px" }}>
+              <div className="kf-flabel">
+                Product page URL{" "}
+                <span style={{ fontWeight: 400, textTransform: "none", color: "var(--faint)" }}>
+                  (optional - fetched live)
+                </span>
+              </div>
+              <input
+                className="kf-input"
+                type="text"
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                placeholder="https://…"
+              />
+            </div>
+          </div>
+
+          <label className="kf-check cc-sub">
+            <input
+              type="checkbox"
+              checked={subscriptionFlag}
+              onChange={(e) => setSubscriptionFlag(e.target.checked)}
             />
+            This page includes a subscription / auto-renewal offer
+          </label>
+
+          <div>
+            <div className="kf-flabel">
+              {mode === "page" ? "Page content" : "Page content for context"}{" "}
+              <span style={{ fontWeight: 400, textTransform: "none", color: "var(--faint)" }}>
+                (optional - paste the PDP or landing page text)
+              </span>
+            </div>
+            <textarea
+              className="kf-bigarea"
+              style={{ minHeight: mode === "page" ? 180 : 110 }}
+              value={pageText}
+              onChange={(e) => setPageText(e.target.value)}
+              placeholder="Paste headlines, claims, pricing blocks, ingredient lists…"
+            />
+          </div>
+
+          <div style={{ display: "flex", alignItems: "center", gap: 16, marginTop: 8 }}>
+            <button className="kf-btn kf-btn-pine" onClick={handleRun} disabled={!canRun || loading}>
+              {loading ? "Reviewing…" : mode === "phrase" ? "Run check" : "Run audit"}
+            </button>
+            {loading && (
+              <span className="kf-updated" style={{ color: "var(--soft)" }}>
+                {statusLine || "Checking against the rulebook…"}
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Error */}
+        {error && (
+          <div className="cc-note" style={{ marginTop: 22, background: "#FBF0F2", borderColor: "#E7C3CB" }}>
+            <span className="lbl" style={{ color: "#9B2C43" }}>Error</span>
+            <span style={{ color: "#9B2C43" }}>{error}</span>
           </div>
         )}
 
-        <div>
-          <label style={labelStyle}>
-            Target markets{" "}
-            <span style={{ fontWeight: 400, textTransform: "none", color: "#8A8F9C" }}>
-              (select all that apply - divergences are flagged per market)
-            </span>
-          </label>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-            {MARKET_ORDER.map((k) => (
-              <button
-                key={k}
-                onClick={() => toggleMarket(k)}
-                aria-pressed={markets[k]}
-                className="cc-tab"
-                style={markets[k] ? { background: ink, color: paper, borderColor: ink } : {}}
-              >
-                {markets[k] ? "✓ " : ""}
-                {MARKET_LABELS[k]}
-              </button>
+        {/* Skeleton cards for audit mode */}
+        {loading && mode === "page" && (
+          <div style={{ marginTop: 30, display: "flex", flexDirection: "column", gap: 14 }}>
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="cc-finding" style={{ borderLeftColor: "var(--line-2)" }}>
+                <div className="cc-skel" style={{ height: 16, width: "70%", marginBottom: 12 }} />
+                <div className="cc-skel" style={{ height: 10, width: "40%", marginBottom: 10 }} />
+                <div className="cc-skel" style={{ height: 10, width: "90%" }} />
+              </div>
             ))}
-            <button
-              onClick={toggleSelectAll}
-              className="cc-tab"
-              style={{ fontStyle: "italic", color: gold, borderColor: gold }}
-            >
-              {allSelected ? "Clear all" : "Select all"}
-            </button>
           </div>
-          {selectedMarkets.length === 0 && (
-            <div style={{ fontSize: 12, color: "#B3261E", marginTop: 6 }}>
-              Select at least one market to run a check.
-            </div>
-          )}
-        </div>
+        )}
 
-        <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
-          <div style={{ flex: "1 1 220px" }}>
-            <label style={labelStyle}>Product category</label>
-            <select
-              className="cc-input"
-              value={category}
-              onChange={(e) => setCategory(e.target.value as CategoryKey)}
-            >
-              {(Object.entries(CATEGORY_LABELS) as [CategoryKey, string][]).map(([k, v]) => (
-                <option key={k} value={k}>
-                  {v}
-                </option>
+        {/* Results */}
+        {result && (
+          <div style={{ marginTop: 34 }}>
+            <div className="cc-findhead">
+              <h2 className="serif" style={{ fontSize: 21, fontWeight: 500, margin: 0 }}>
+                Findings
+              </h2>
+              <div className="cc-actions">
+                <button className="kf-btn kf-btn-ghost kf-btn-sm" onClick={copyReport}>
+                  {copied ? "Copied ✓" : "Copy report"}
+                </button>
+                <button className="kf-btn kf-btn-ghost kf-btn-sm" onClick={handleSlack}>
+                  {slackState === "sending"
+                    ? "Sending…"
+                    : slackState === "sent"
+                      ? "Sent to Slack ✓"
+                      : slackState === "error"
+                        ? "Slack failed"
+                        : "Send to Slack"}
+                </button>
+                <a
+                  className="kf-btn kf-btn-ghost kf-btn-sm"
+                  href={mailtoHref()}
+                  style={{ textDecoration: "none" }}
+                >
+                  Email
+                </a>
+              </div>
+            </div>
+
+            <p style={{ fontSize: 14, lineHeight: 1.6, color: "var(--soft)", margin: "0 0 20px" }}>
+              {result.overall}
+            </p>
+
+            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+              {result.findings.map((f, i) => (
+                <FindingCard key={i} finding={f} />
               ))}
-            </select>
-          </div>
-          <div style={{ flex: "2 1 320px" }}>
-            <label style={labelStyle}>
-              Product page URL{" "}
-              <span style={{ fontWeight: 400, textTransform: "none", color: "#8A8F9C" }}>
-                (optional - fetched live)
-              </span>
-            </label>
-            <input
-              className="cc-input"
-              type="text"
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              placeholder="https://…"
-            />
-          </div>
-        </div>
-
-        {/* Subscription toggle */}
-        <label
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 10,
-            fontSize: 13,
-            color: "#3B4356",
-            cursor: "pointer",
-          }}
-        >
-          <input
-            type="checkbox"
-            checked={subscriptionFlag}
-            onChange={(e) => setSubscriptionFlag(e.target.checked)}
-          />
-          This page includes a subscription / auto-renewal offer
-        </label>
-
-        <div>
-          <label style={labelStyle}>
-            {mode === "page" ? "Page content" : "Page content for context"}{" "}
-            <span style={{ fontWeight: 400, textTransform: "none", color: "#8A8F9C" }}>
-              (optional - paste the PDP or landing page text)
-            </span>
-          </label>
-          <textarea
-            className="cc-input"
-            rows={mode === "page" ? 8 : 4}
-            value={pageText}
-            onChange={(e) => setPageText(e.target.value)}
-            placeholder="Paste headlines, claims, pricing blocks, ingredient lists…"
-          />
-        </div>
-
-        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-          <button className="cc-run" onClick={handleRun} disabled={!canRun || loading}>
-            {loading ? "Reviewing…" : mode === "phrase" ? "Run check" : "Run audit"}
-          </button>
-          {loading && (
-            <span className="cc-pulse" style={{ fontSize: 13, color: "#5A6272" }}>
-              {statusLine || "Checking against the rulebook…"}
-            </span>
-          )}
-        </div>
-      </div>
-
-      {/* Error */}
-      {error && (
-        <div
-          style={{
-            marginTop: 24,
-            border: `1px solid #B3261E`,
-            background: "#FBEDEB",
-            borderRadius: 2,
-            padding: "12px 16px",
-            fontSize: 13,
-            color: "#7A1A15",
-          }}
-        >
-          {error}
-        </div>
-      )}
-
-      {/* Skeleton cards for audit mode while loading */}
-      {loading && mode === "page" && (
-        <div style={{ marginTop: 36, display: "flex", flexDirection: "column", gap: 14 }}>
-          {[0, 1, 2].map((i) => (
-            <div
-              key={i}
-              style={{
-                background: "#FFFFFF",
-                border: `1px solid ${rule}`,
-                borderRadius: 2,
-                padding: "16px 18px",
-              }}
-            >
-              <div className="cc-skeleton" style={{ height: 16, width: "70%", marginBottom: 12 }} />
-              <div className="cc-skeleton" style={{ height: 10, width: "40%", marginBottom: 10 }} />
-              <div className="cc-skeleton" style={{ height: 10, width: "90%" }} />
             </div>
-          ))}
-        </div>
-      )}
 
-      {/* Results */}
-      {result && (
-        <div style={{ marginTop: 36 }}>
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "baseline",
-              borderBottom: `1px solid ${rule}`,
-              paddingBottom: 10,
-              marginBottom: 4,
-              gap: 10,
-              flexWrap: "wrap",
-            }}
-          >
-            <h2 className="cc-serif" style={{ fontSize: 20, margin: 0, fontWeight: 600 }}>
-              Findings
+            {result.missing_context && result.missing_context.length > 2 && (
+              <div className="cc-note" style={{ marginTop: 18 }}>
+                <span className="lbl">To sharpen</span>
+                <span>{result.missing_context}</span>
+              </div>
+            )}
+
+            <div className="cc-disclaimer">
+              PRE-SCREEN ONLY. This tool catches common patterns; it is not legal advice and does
+              not replace counsel review. Route borderline or high-stakes items to the compliance
+              lead.
+            </div>
+          </div>
+        )}
+
+        {/* Raw fallback if JSON parsing failed */}
+        {rawFallback && (
+          <div style={{ marginTop: 34 }}>
+            <h2 className="serif" style={{ fontSize: 21, fontWeight: 500, margin: "0 0 12px" }}>
+              Review
             </h2>
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              <button className="cc-ghost" onClick={copyReport}>
-                {copied ? "Copied ✓" : "Copy report"}
-              </button>
-              <button className="cc-ghost" onClick={handleSlack}>
-                {slackState === "sending"
-                  ? "Sending…"
-                  : slackState === "sent"
-                    ? "Sent to Slack ✓"
-                    : slackState === "error"
-                      ? "Slack failed"
-                      : "Send to Slack"}
-              </button>
-              <a className="cc-ghost" href={mailtoHref()} style={{ textDecoration: "none" }}>
-                Email
-              </a>
+            <div className="cc-finding" style={{ borderLeftColor: "var(--line-2)", whiteSpace: "pre-wrap", fontSize: 13.5, lineHeight: 1.6 }}>
+              {rawFallback}
             </div>
           </div>
-          <p style={{ fontSize: 14, lineHeight: 1.55, color: "#3B4356", margin: "12px 0 20px" }}>
-            {result.overall}
-          </p>
+        )}
 
-          <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-            {result.findings.map((f, i) => (
-              <FindingCard key={i} finding={f} />
-            ))}
-          </div>
-
-          {result.missing_context && result.missing_context.length > 2 && (
-            <div
-              style={{
-                marginTop: 18,
-                fontSize: 13,
-                color: "#5A6272",
-                borderTop: `1px solid ${rule}`,
-                paddingTop: 12,
-              }}
-            >
-              <strong>To sharpen the verdict:</strong> {result.missing_context}
-            </div>
-          )}
-
-          <div
-            className="cc-mono"
-            style={{
-              marginTop: 28,
-              fontSize: 10.5,
-              color: "#8A8F9C",
-              letterSpacing: ".05em",
-              lineHeight: 1.6,
-            }}
-          >
-            PRE-SCREEN ONLY. This tool catches common patterns; it is not legal advice and does not
-            replace counsel review. Route borderline or high-stakes items to the compliance lead.
-          </div>
+        {/* Footer */}
+        <div className="cc-foot">
+          Rulebase {rulebaseVersion} · Rules last verified {RULES_LAST_VERIFIED} ·
+          compliance.evolutagency.com
         </div>
-      )}
-
-      {/* Raw fallback if JSON parsing failed */}
-      {rawFallback && (
-        <div style={{ marginTop: 36 }}>
-          <h2 className="cc-serif" style={{ fontSize: 20, margin: "0 0 12px", fontWeight: 600 }}>
-            Review
-          </h2>
-          <div
-            style={{
-              background: "#FFFFFF",
-              border: `1px solid ${rule}`,
-              borderRadius: 2,
-              padding: "16px 18px",
-              fontSize: 13.5,
-              lineHeight: 1.6,
-              whiteSpace: "pre-wrap",
-            }}
-          >
-            {rawFallback}
-          </div>
-        </div>
-      )}
-
-      {/* Footer: rulebase version + last verified */}
-      <div
-        className="cc-mono"
-        style={{
-          marginTop: 48,
-          paddingTop: 16,
-          borderTop: `1px solid ${rule}`,
-          fontSize: 10,
-          color: "#8A8F9C",
-          letterSpacing: ".06em",
-        }}
-      >
-        Rulebase {rulebaseVersion} · Rules last verified {RULES_LAST_VERIFIED} ·
-        compliance.evolutagency.com
       </div>
-    </div>
+    </>
   );
 }
