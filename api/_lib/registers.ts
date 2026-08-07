@@ -130,17 +130,23 @@ export function matchRegisterEntries(text: string): AuthorisedClaim[] {
 // the model which to cite. The GB register mirrors the EU one for these
 // established authorisations; GB-specific divergences come from the full load.
 export function registerContextBlock(markets: MarketKey[], text: string): string | null {
-  const eu = markets.includes("EU");
+  // EU members (EU, SE) apply the EU Register; Norway (EEA) applies it too;
+  // the UK uses the GB Register (a mirror); Switzerland has its own permitted-
+  // claims list (also mirrors the EU list for vitamins/minerals).
+  const euStyle = markets.includes("EU") || markets.includes("SE") || markets.includes("NO");
   const uk = markets.includes("UK");
-  if (!eu && !uk) return null;
+  const ch = markets.includes("CH");
+  if (!euStyle && !uk && !ch) return null;
 
   const entries = matchRegisterEntries(text);
   if (entries.length === 0) return null;
 
-  const registerName =
-    eu && uk ? "EU / GB Register" : uk ? "GB Register" : "EU Register";
-  const citeAs =
-    eu && uk ? '"EU Register" and/or "GB Register"' : uk ? '"GB Register"' : '"EU Register"';
+  const labels: string[] = [];
+  if (euStyle) labels.push("EU Register");
+  if (uk) labels.push("GB Register");
+  if (ch) labels.push("Swiss permitted-claims list");
+  const registerName = labels.join(" / ");
+  const citeAs = labels.map((l) => `"${l}"`).join(" and/or ");
 
   const lines = entries.map((e) =>
     e.status === "authorised"
@@ -152,7 +158,9 @@ export function registerContextBlock(markets: MarketKey[], text: string): string
     `RELEVANT ${registerName.toUpperCase()} HEALTH-CLAIMS ENTRIES (authoritative source for these nutrients — ` +
     "a health claim is lawful only if it matches an AUTHORISED entry's meaning without strengthening it; " +
     "an ingredient marked NOT ON THE REGISTER carries no permitted health claim). " +
-    (eu && uk ? "The GB register mirrors the EU register for these established authorisations. " : "") +
+    (labels.length > 1
+      ? "These registers/lists mirror one another for these established authorisations. "
+      : "") +
     `When a finding relies on one of these, cite ${citeAs} in legal_basis:\n` +
     lines.join("\n")
   );

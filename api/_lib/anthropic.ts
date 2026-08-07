@@ -11,6 +11,7 @@ import {
 import { buildSystemPrompt, rulesCorpus } from "./rules.js";
 import { registerContextBlock } from "./registers.js";
 import { usContextBlock } from "./us-claims.js";
+import { marketRefBlocks } from "./market-refs.js";
 import { mergeVerification, type ModelVerdict } from "./verify.js";
 
 const MODEL = process.env.ANTHROPIC_MODEL || "claude-sonnet-4-6";
@@ -66,6 +67,7 @@ export function buildUserPrompt(a: BuildPromptArgs): string {
   if (register) parts.push(register);
   const us = usContextBlock(a.markets, copyText, a.category);
   if (us) parts.push(us);
+  for (const block of marketRefBlocks(a.markets, copyText, a.category)) parts.push(block);
 
   if (a.phrase && a.phrase.trim())
     parts.push(`Copy fragment to evaluate:\n"""${a.phrase.trim()}"""`);

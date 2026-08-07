@@ -16,9 +16,9 @@ test("flags non-authorised ingredients (collagen, hyaluronic acid)", () => {
   assert.ok(nonAuth.some((n) => n.startsWith("Hyaluronic")));
 });
 
-test("register context block only applies to EU/UK", () => {
+test("register block skips markets without a claims register (US, CA)", () => {
   assert.equal(registerContextBlock(["US"], "vitamin c immune"), null);
-  assert.equal(registerContextBlock(["CA", "NO"], "vitamin d bones"), null);
+  assert.equal(registerContextBlock(["CA"], "vitamin d bones"), null);
   const eu = registerContextBlock(["EU"], "vitamin c for immune support");
   assert.ok(eu && /AUTHORISED/.test(eu) && /Vitamin C/.test(eu) && /EU REGISTER/.test(eu));
 });
@@ -28,10 +28,18 @@ test("UK selected → block cites the GB Register", () => {
   assert.ok(uk && /GB REGISTER/.test(uk) && /"GB Register"/.test(uk) && /AUTHORISED/.test(uk));
 });
 
-test("EU + UK selected → cites both and notes GB mirrors EU", () => {
+test("EU + UK selected → cites both and notes they mirror", () => {
   const both = registerContextBlock(["EU", "UK"], "marine collagen glow");
-  assert.ok(both && /EU \/ GB REGISTER/.test(both) && /mirrors/.test(both));
-  assert.ok(both && /NOT ON THE REGISTER/.test(both)); // collagen
+  assert.ok(both && both.includes('"EU Register"') && both.includes('"GB Register"'));
+  assert.match(both!, /mirror/i);
+  assert.match(both!, /NOT ON THE REGISTER/); // collagen
+});
+
+test("Sweden and Norway apply the EU Register; Switzerland its own list", () => {
+  assert.match(registerContextBlock(["SE"], "vitamin c immune")!, /EU REGISTER/);
+  assert.match(registerContextBlock(["NO"], "vitamin d bones")!, /EU REGISTER/);
+  const ch = registerContextBlock(["CH"], "vitamin c immune");
+  assert.ok(ch && /SWISS PERMITTED-CLAIMS LIST/.test(ch) && ch.includes('"Swiss permitted-claims list"'));
 });
 
 test("register context block is null when no nutrients mentioned", () => {
