@@ -29,7 +29,7 @@ export default function Login() {
     <div className="kf-gate">
       <Logo />
       <div className="kf-eyebrow" style={{ marginBottom: 6 }}>
-        Internal pre-screen · EU consumer law
+        Internal pre-screen
       </div>
       <h1 className="serif">Compliance check</h1>
       <p>Evolut Agency internal tool. Sign in with your agency email to continue.</p>

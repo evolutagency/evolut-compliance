@@ -191,7 +191,7 @@ export default function ClaimCheck({ email }: { email: string }) {
       <div className="kf-shell" style={{ maxWidth: 760 }}>
         {/* Header */}
         <div style={{ paddingTop: 22 }}>
-          <div className="kf-eyebrow">Internal pre-screen · EU consumer law</div>
+          <div className="kf-eyebrow">Internal pre-screen</div>
           <h1 className="kf-h1 serif">Compliance check</h1>
           <p className="kf-lead">
             Paste a copy fragment or a whole page. Get verdicts mapped to the regulation, in plain
