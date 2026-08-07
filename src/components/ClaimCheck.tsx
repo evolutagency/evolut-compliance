@@ -233,7 +233,7 @@ export default function ClaimCheck({ email }: { email: string }) {
         </div>
 
         {/* Inputs */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 30 }}>
           {mode === "phrase" && (
             <div>
               <div className="kf-flabel">Copy fragment</div>
