@@ -3,10 +3,12 @@ import assert from "node:assert/strict";
 import { citationGrounded, mergeVerification } from "../api/_lib/verify.ts";
 import type { Finding } from "../api/_lib/contract.ts";
 
-const CORPUS =
+const CORPUS = (
   "reg. (ec) 1924/2006 ... art. 12(c) ... directive 98/6/ec omnibus 2019/2161 ... " +
   "pbv art. 16 ... uwg ... dmcc act 2024 ... dshea ... rosca ... npn ... " +
-  "marketing control act ... california prop 65 ... competition act".toLowerCase();
+  "eu register of nutrition and health claims ... gb nutrition and health claims register ... " +
+  "marketing control act ... california prop 65 ... competition act"
+).toLowerCase();
 
 test("citationGrounded: real citation in the corpus passes", () => {
   assert.equal(citationGrounded("Art. 12(c) Reg. 1924/2006", CORPUS), true);
@@ -14,6 +16,11 @@ test("citationGrounded: real citation in the corpus passes", () => {
   assert.equal(citationGrounded("PBV Art. 16", CORPUS), true);
   assert.equal(citationGrounded("DSHEA structure/function", CORPUS), true);
   assert.equal(citationGrounded("California Prop 65", CORPUS), true);
+});
+
+test("citationGrounded: EU/GB Register citations pass", () => {
+  assert.equal(citationGrounded("EU Register", CORPUS), true);
+  assert.equal(citationGrounded("GB Register", CORPUS), true);
 });
 
 test("citationGrounded: fabricated regulation number fails", () => {

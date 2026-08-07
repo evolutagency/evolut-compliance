@@ -20,7 +20,18 @@ test("register context block only applies to EU/UK", () => {
   assert.equal(registerContextBlock(["US"], "vitamin c immune"), null);
   assert.equal(registerContextBlock(["CA", "NO"], "vitamin d bones"), null);
   const eu = registerContextBlock(["EU"], "vitamin c for immune support");
-  assert.ok(eu && /AUTHORISED/.test(eu) && /Vitamin C/.test(eu));
+  assert.ok(eu && /AUTHORISED/.test(eu) && /Vitamin C/.test(eu) && /EU REGISTER/.test(eu));
+});
+
+test("UK selected → block cites the GB Register", () => {
+  const uk = registerContextBlock(["UK"], "vitamin c for immune support");
+  assert.ok(uk && /GB REGISTER/.test(uk) && /"GB Register"/.test(uk) && /AUTHORISED/.test(uk));
+});
+
+test("EU + UK selected → cites both and notes GB mirrors EU", () => {
+  const both = registerContextBlock(["EU", "UK"], "marine collagen glow");
+  assert.ok(both && /EU \/ GB REGISTER/.test(both) && /mirrors/.test(both));
+  assert.ok(both && /NOT ON THE REGISTER/.test(both)); // collagen
 });
 
 test("register context block is null when no nutrients mentioned", () => {

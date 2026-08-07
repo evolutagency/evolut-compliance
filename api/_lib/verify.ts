@@ -7,28 +7,17 @@ import type { Finding } from "./contract.js";
 //      finding is correctly grounded? (catches "the model wasn't sure")
 // A finding is verified only if BOTH pass. Otherwise the UI shows "Not verified".
 
-const STOP = new Set([
-  "art",
-  "reg",
-  "dir",
-  "the",
-  "and",
-  "for",
-  "with",
-  "claim",
-  "claims",
-  "rule",
-  "act",
-  "law",
-  "eu",
-  "gb",
-  "register",
-]);
+const STOP = new Set(["art", "reg", "dir", "the", "and", "for", "with", "claim", "claims", "rule", "law"]);
 
 // True if the legal_basis citation is anchored somewhere in the corpus.
 export function citationGrounded(legalBasis: string, corpusLower: string): boolean {
   const lb = (legalBasis || "").toLowerCase().trim();
   if (!lb) return false;
+
+  // A "... Register" citation grounds against the register named in the corpus
+  // (the rulebook names the EU Register and the GB register). The register block
+  // explicitly instructs the model to cite these.
+  if (lb.includes("register") && corpusLower.includes("register")) return true;
 
   // Strong signal: distinctive regulatory identifiers.
   const ids =

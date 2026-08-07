@@ -117,11 +117,6 @@ export const EU_GB_HEALTH_CLAIMS: AuthorisedClaim[] = [
   },
 ];
 
-// Register lookup only applies where the EU/GB claims register governs.
-function registerApplies(markets: MarketKey[]): boolean {
-  return markets.includes("EU") || markets.includes("UK");
-}
-
 // Find register entries whose nutrient is mentioned in the copy. Deterministic
 // keyword match — code answers "is this on the register", not the model.
 export function matchRegisterEntries(text: string): AuthorisedClaim[] {
@@ -131,22 +126,34 @@ export function matchRegisterEntries(text: string): AuthorisedClaim[] {
 
 // A prompt block injecting the matched register entries as the authoritative
 // source, so the model grounds health-claim findings in the real register wording.
+// Market-aware: attributes the EU Register, the GB Register, or both, and tells
+// the model which to cite. The GB register mirrors the EU one for these
+// established authorisations; GB-specific divergences come from the full load.
 export function registerContextBlock(markets: MarketKey[], text: string): string | null {
-  if (!registerApplies(markets)) return null;
+  const eu = markets.includes("EU");
+  const uk = markets.includes("UK");
+  if (!eu && !uk) return null;
+
   const entries = matchRegisterEntries(text);
   if (entries.length === 0) return null;
 
+  const registerName =
+    eu && uk ? "EU / GB Register" : uk ? "GB Register" : "EU Register";
+  const citeAs =
+    eu && uk ? '"EU Register" and/or "GB Register"' : uk ? '"GB Register"' : '"EU Register"';
+
   const lines = entries.map((e) =>
     e.status === "authorised"
-      ? `- ${e.nutrient} — AUTHORISED: "${e.claim}"${e.conditions ? ` (${e.conditions})` : ""} [${e.source}]`
-      : `- ${e.nutrient} — NOT ON THE REGISTER: ${e.claim} [${e.source}]`,
+      ? `- ${e.nutrient} — AUTHORISED: "${e.claim}"${e.conditions ? ` (${e.conditions})` : ""}`
+      : `- ${e.nutrient} — NOT ON THE REGISTER: ${e.claim}`,
   );
 
   return (
-    "RELEVANT EU/GB HEALTH-CLAIMS REGISTER ENTRIES (authoritative source for these nutrients — " +
+    `RELEVANT ${registerName.toUpperCase()} HEALTH-CLAIMS ENTRIES (authoritative source for these nutrients — ` +
     "a health claim is lawful only if it matches an AUTHORISED entry's meaning without strengthening it; " +
     "an ingredient marked NOT ON THE REGISTER carries no permitted health claim). " +
-    'When a finding relies on one of these, cite "EU Register" (or "GB Register") in legal_basis:\n' +
+    (eu && uk ? "The GB register mirrors the EU register for these established authorisations. " : "") +
+    `When a finding relies on one of these, cite ${citeAs} in legal_basis:\n` +
     lines.join("\n")
   );
 }
