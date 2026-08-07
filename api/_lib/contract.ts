@@ -18,7 +18,7 @@ export interface CheckResult {
   missing_context: string;
 }
 
-export type Mode = "phrase" | "page";
+export type Mode = "ad" | "website";
 export type MarketKey = "EU" | "SE" | "NO" | "CH" | "UK" | "US" | "CA";
 export type CategoryKey =
   | "food_supplement"

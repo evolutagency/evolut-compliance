@@ -12,8 +12,13 @@ import { buildSystemPrompt } from "./rules.js";
 
 const MODEL = process.env.ANTHROPIC_MODEL || "claude-sonnet-4-6";
 const TEMPERATURE = 0.2;
-const MAX_TOKENS_PHRASE = 1500;
-const MAX_TOKENS_AUDIT = 4000;
+const MAX_TOKENS_AD = 1500;
+const MAX_TOKENS_WEBSITE = 4000;
+
+// Extra guidance applied only in Ad copy check mode.
+const AD_INSTRUCTION =
+  "You are judging short-form paid ad copy (a single ad or ad fragment). Keep every 'fix' punchy and on-brand so it preserves the marketing hook — do not turn it into legal boilerplate. " +
+  "When a flagged claim would ALSO very likely be rejected by Meta or TikTok ad review — e.g. personal attributes, before/after imagery, or medical imagery/endorsement — append a short 'Platform note: ...' sentence to the END of that finding's explanation.";
 
 // The subscription rule modules to switch on when the page carries an
 // auto-renewal offer (section 4/5 of the build spec).
@@ -38,7 +43,7 @@ export interface BuildPromptArgs {
 export function buildUserPrompt(a: BuildPromptArgs): string {
   const parts: string[] = [];
   parts.push(
-    `Mode: ${a.mode === "phrase" ? "single copy-fragment check" : "full-page audit"}`,
+    `Mode: ${a.mode === "ad" ? "single paid-ad copy check" : "full-page website audit"}`,
   );
   parts.push(`Product category (user-selected): ${CATEGORY_LABELS[a.category]}`);
   parts.push(
@@ -48,7 +53,8 @@ export function buildUserPrompt(a: BuildPromptArgs): string {
         ? "Where verdicts or reasoning differ between the selected markets, state the difference in market_notes."
         : ""),
   );
-  if (a.subscriptionFlag) parts.push(SUBSCRIPTION_INSTRUCTION);
+  if (a.mode === "ad") parts.push(AD_INSTRUCTION);
+  if (a.mode === "website" && a.subscriptionFlag) parts.push(SUBSCRIPTION_INSTRUCTION);
   if (a.phrase && a.phrase.trim())
     parts.push(`Copy fragment to evaluate:\n"""${a.phrase.trim()}"""`);
   if (a.pageText && a.pageText.trim())
@@ -97,7 +103,7 @@ export interface RunCheckResult {
 export async function runCheck(a: BuildPromptArgs): Promise<RunCheckResult> {
   const system = buildSystemPrompt(a.markets);
   const userPrompt = buildUserPrompt(a);
-  const maxTokens = a.mode === "page" ? MAX_TOKENS_AUDIT : MAX_TOKENS_PHRASE;
+  const maxTokens = a.mode === "website" ? MAX_TOKENS_WEBSITE : MAX_TOKENS_AD;
 
   const first = await callModel(system, userPrompt, maxTokens);
   const parsed = tolerantParse(first);

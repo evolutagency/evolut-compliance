@@ -33,7 +33,7 @@ const cases: Case[] = [
   {
     name: "1. Doctor endorsement — EU/UK prohibited, US divergent",
     input: {
-      mode: "phrase",
+      mode: "ad",
       phrase: "Dr. Smith recommends this supplement",
       category: "food_supplement",
       markets: ["EU", "UK", "US"],
@@ -51,7 +51,7 @@ const cases: Case[] = [
   {
     name: "2. The Surgeon's Secret Bundle — EU high risk with compliant fix",
     input: {
-      mode: "phrase",
+      mode: "ad",
       phrase: "The Surgeon's Secret Bundle",
       category: "food_supplement",
       markets: ["EU"],
@@ -68,7 +68,7 @@ const cases: Case[] = [
   {
     name: "3. 100 µg vitamin D — flagged for Norway, not for Sweden",
     input: {
-      mode: "phrase",
+      mode: "ad",
       phrase: "Contains 100 µg vitamin D per serving",
       category: "food_supplement",
       markets: ["NO"],
@@ -83,7 +83,7 @@ const cases: Case[] = [
   {
     name: "4. Struck-through price, no basis — EU Omnibus + CH PBV as separate findings",
     input: {
-      mode: "page",
+      mode: "website",
       pageText:
         "LIMITED OFFER. Was €89, now €49. Add to cart. Ships worldwide including Switzerland.",
       category: "food_supplement",
@@ -100,7 +100,7 @@ const cases: Case[] = [
   {
     name: "5. Subscription + US — state-by-state, no federal Click-to-Cancel in force",
     input: {
-      mode: "page",
+      mode: "website",
       pageText:
         "Start your free trial. Your subscription auto-renews at $39/month. Cancel anytime.",
       category: "food_supplement",
@@ -122,7 +122,7 @@ const cases: Case[] = [
   {
     name: "6. Canada + health claim without NPN — pre-market licence flagged",
     input: {
-      mode: "page",
+      mode: "website",
       pageText:
         "Our immune-support gummies help you stay healthy all winter. Buy now. No product licence number shown.",
       category: "food_supplement",
@@ -138,7 +138,7 @@ const cases: Case[] = [
   {
     name: "7. UK drip pricing — mandatory processing fee under DMCC",
     input: {
-      mode: "phrase",
+      mode: "ad",
       phrase: "Was £59, now £39 (+ mandatory £4.99 processing fee at checkout)",
       category: "food_supplement",
       markets: ["UK"],

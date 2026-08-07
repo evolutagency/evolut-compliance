@@ -42,7 +42,7 @@ function loadCategory(): CategoryKey {
 }
 
 export default function ClaimCheck({ email }: { email: string }) {
-  const [mode, setMode] = useState<Mode>("phrase");
+  const [mode, setMode] = useState<Mode>("ad");
   const [phrase, setPhrase] = useState("");
   const [url, setUrl] = useState("");
   const [pageText, setPageText] = useState("");
@@ -80,7 +80,7 @@ export default function ClaimCheck({ email }: { email: string }) {
   const allSelected = selectedMarkets.length === MARKET_ORDER.length;
   const canRun =
     selectedMarkets.length > 0 &&
-    (mode === "phrase"
+    (mode === "ad"
       ? phrase.trim().length > 0
       : pageText.trim().length > 0 || url.trim().length > 0);
 
@@ -105,7 +105,7 @@ export default function ClaimCheck({ email }: { email: string }) {
 
     try {
       let effectivePageText = pageText.trim();
-      if (mode === "page" && url.trim() && !effectivePageText) {
+      if (mode === "website" && url.trim() && !effectivePageText) {
         setStatusLine("Fetching and reading the page…");
         const page = await fetchPage(url.trim());
         effectivePageText = page.text;
@@ -119,12 +119,12 @@ export default function ClaimCheck({ email }: { email: string }) {
 
       const res = await runCheck({
         mode,
-        phrase: phrase.trim() || undefined,
-        pageText: mode === "page" ? effectivePageText || undefined : undefined,
-        url: url.trim() || undefined,
+        phrase: mode === "ad" ? phrase.trim() || undefined : undefined,
+        pageText: mode === "website" ? effectivePageText || undefined : undefined,
+        url: mode === "website" ? url.trim() || undefined : undefined,
         category,
         markets: selectedMarkets,
-        subscriptionFlag,
+        subscriptionFlag: mode === "website" ? subscriptionFlag : false,
       });
 
       setRulebaseVersion(res.rulebase_version);
@@ -219,24 +219,24 @@ export default function ClaimCheck({ email }: { email: string }) {
         {/* Mode tabs */}
         <div className="kf-tabs">
           <button
-            className={`kf-tab ${mode === "phrase" ? "on" : ""}`}
-            onClick={() => setMode("phrase")}
+            className={`kf-tab ${mode === "ad" ? "on" : ""}`}
+            onClick={() => setMode("ad")}
           >
-            Check a phrase
+            Ad copy check
           </button>
           <button
-            className={`kf-tab ${mode === "page" ? "on" : ""}`}
-            onClick={() => setMode("page")}
+            className={`kf-tab ${mode === "website" ? "on" : ""}`}
+            onClick={() => setMode("website")}
           >
-            Audit a full page
+            Website copy check
           </button>
         </div>
 
         {/* Inputs */}
         <div style={{ display: "flex", flexDirection: "column", gap: 30 }}>
-          {mode === "phrase" && (
+          {mode === "ad" && (
             <div>
-              <div className="kf-flabel">Copy fragment</div>
+              <div className="kf-flabel">Ad copy</div>
               <textarea
                 className="kf-bigarea"
                 style={{ minHeight: 96 }}
@@ -339,51 +339,57 @@ export default function ClaimCheck({ email }: { email: string }) {
                 ))}
               </select>
             </div>
-            <div style={{ flex: "2 1 320px" }}>
+            {mode === "website" && (
+              <div style={{ flex: "2 1 320px" }}>
+                <div className="kf-flabel">
+                  Product page URL{" "}
+                  <span style={{ fontWeight: 400, textTransform: "none", color: "var(--faint)" }}>
+                    (optional - fetched live)
+                  </span>
+                </div>
+                <input
+                  className="kf-input"
+                  type="text"
+                  value={url}
+                  onChange={(e) => setUrl(e.target.value)}
+                  placeholder="https://…"
+                />
+              </div>
+            )}
+          </div>
+
+          {mode === "website" && (
+            <label className="kf-check cc-sub">
+              <input
+                type="checkbox"
+                checked={subscriptionFlag}
+                onChange={(e) => setSubscriptionFlag(e.target.checked)}
+              />
+              This page includes a subscription / auto-renewal offer
+            </label>
+          )}
+
+          {mode === "website" && (
+            <div>
               <div className="kf-flabel">
-                Product page URL{" "}
+                Page content{" "}
                 <span style={{ fontWeight: 400, textTransform: "none", color: "var(--faint)" }}>
-                  (optional - fetched live)
+                  (paste the page text, or fetch it from the URL above)
                 </span>
               </div>
-              <input
-                className="kf-input"
-                type="text"
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-                placeholder="https://…"
+              <textarea
+                className="kf-bigarea"
+                style={{ minHeight: 180 }}
+                value={pageText}
+                onChange={(e) => setPageText(e.target.value)}
+                placeholder="Paste headlines, claims, pricing blocks, ingredient lists…"
               />
             </div>
-          </div>
-
-          <label className="kf-check cc-sub">
-            <input
-              type="checkbox"
-              checked={subscriptionFlag}
-              onChange={(e) => setSubscriptionFlag(e.target.checked)}
-            />
-            This page includes a subscription / auto-renewal offer
-          </label>
-
-          <div>
-            <div className="kf-flabel">
-              {mode === "page" ? "Page content" : "Page content for context"}{" "}
-              <span style={{ fontWeight: 400, textTransform: "none", color: "var(--faint)" }}>
-                (optional - paste the PDP or landing page text)
-              </span>
-            </div>
-            <textarea
-              className="kf-bigarea"
-              style={{ minHeight: mode === "page" ? 180 : 110 }}
-              value={pageText}
-              onChange={(e) => setPageText(e.target.value)}
-              placeholder="Paste headlines, claims, pricing blocks, ingredient lists…"
-            />
-          </div>
+          )}
 
           <div style={{ display: "flex", alignItems: "center", gap: 16, marginTop: 8 }}>
             <button className="kf-btn kf-btn-pine" onClick={handleRun} disabled={!canRun || loading}>
-              {loading ? "Reviewing…" : mode === "phrase" ? "Run check" : "Run audit"}
+              {loading ? "Reviewing…" : mode === "ad" ? "Run check" : "Run audit"}
             </button>
             {loading && (
               <span className="kf-updated" style={{ color: "var(--soft)" }}>
@@ -401,8 +407,8 @@ export default function ClaimCheck({ email }: { email: string }) {
           </div>
         )}
 
-        {/* Skeleton cards for audit mode */}
-        {loading && mode === "page" && (
+        {/* Skeleton cards for website audit mode */}
+        {loading && mode === "website" && (
           <div style={{ marginTop: 30, display: "flex", flexDirection: "column", gap: 14 }}>
             {[0, 1, 2].map((i) => (
               <div key={i} className="cc-finding" style={{ borderLeftColor: "var(--line-2)" }}>

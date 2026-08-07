@@ -35,7 +35,7 @@ export default async function handler(
     const user = await requireUser(req);
 
     const body = (req.body ?? {}) as Body;
-    const mode: Mode = body.mode === "page" ? "page" : "phrase";
+    const mode: Mode = body.mode === "website" ? "website" : "ad";
     const markets = (body.markets ?? []).filter((m): m is MarketKey =>
       MARKET_KEYS.includes(m),
     );
@@ -51,9 +51,8 @@ export default async function handler(
     if (markets.length === 0)
       throw new AuthError("Select at least one target market.", 400);
 
-    if (mode === "phrase" && !phrase)
-      throw new AuthError("Enter a copy fragment to check.", 400);
-    if (mode === "page" && !pageText && !url)
+    if (mode === "ad" && !phrase) throw new AuthError("Enter ad copy to check.", 400);
+    if (mode === "website" && !pageText && !url)
       throw new AuthError("Provide page content or a URL to audit.", 400);
 
     // Rate limit: 30 checks/hour/user.
@@ -82,7 +81,7 @@ export default async function handler(
       await logCheck({
         userEmail: user.email,
         mode,
-        inputTextOrUrl: mode === "page" ? url || pageText : phrase,
+        inputTextOrUrl: mode === "website" ? url || pageText : phrase,
         markets,
         category,
         subscriptionFlag,
