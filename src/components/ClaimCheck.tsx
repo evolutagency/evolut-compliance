@@ -5,6 +5,7 @@ import { buildReportText } from "../lib/report";
 import {
   CATEGORY_LABELS,
   MARKET_LABELS,
+  MARKET_INFO,
   MARKET_ORDER,
   type CategoryKey,
   type CheckResult,
@@ -56,6 +57,17 @@ export default function ClaimCheck({ email }: { email: string }) {
   const [copied, setCopied] = useState(false);
   const [slackState, setSlackState] = useState<"" | "sending" | "sent" | "error">("");
   const [rulebaseVersion, setRulebaseVersion] = useState("2026-08");
+  const [infoOpen, setInfoOpen] = useState<MarketKey | null>(null);
+  const [infoFlip, setInfoFlip] = useState(false);
+
+  // Close an open market-info popover on any outside click. The "i" button and
+  // the popover itself stopPropagation, so this only fires for clicks elsewhere.
+  useEffect(() => {
+    if (!infoOpen) return;
+    const close = () => setInfoOpen(null);
+    document.addEventListener("click", close);
+    return () => document.removeEventListener("click", close);
+  }, [infoOpen]);
 
   useEffect(() => {
     localStorage.setItem(LS_MARKETS, JSON.stringify(markets));
@@ -244,14 +256,54 @@ export default function ClaimCheck({ email }: { email: string }) {
             </div>
             <div className="kf-multi">
               {MARKET_ORDER.map((k) => (
-                <button
+                <div
                   key={k}
-                  className={`kf-tag ${markets[k] ? "on" : ""}`}
-                  aria-pressed={markets[k]}
-                  onClick={() => toggleMarket(k)}
+                  className={`cc-market ${infoOpen === k && infoFlip ? "flip" : ""}`}
                 >
-                  {MARKET_LABELS[k]}
-                </button>
+                  <button
+                    className={`kf-tag ${markets[k] ? "on" : ""}`}
+                    aria-pressed={markets[k]}
+                    onClick={() => toggleMarket(k)}
+                  >
+                    {MARKET_LABELS[k]}
+                  </button>
+                  <button
+                    className="cc-info"
+                    aria-label={`About ${MARKET_LABELS[k]} regulation`}
+                    aria-expanded={infoOpen === k}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (infoOpen === k) {
+                        setInfoOpen(null);
+                        return;
+                      }
+                      const rect = (
+                        e.currentTarget.parentElement as HTMLElement
+                      )?.getBoundingClientRect();
+                      setInfoFlip(!!rect && rect.left + 320 > window.innerWidth - 16);
+                      setInfoOpen(k);
+                    }}
+                  >
+                    i
+                  </button>
+                  {infoOpen === k && (
+                    <div
+                      className="cc-infobox"
+                      role="dialog"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <div className="cc-infotitle">{MARKET_LABELS[k]}</div>
+                      <div className="cc-inforow">
+                        <span>Regulator</span>
+                        {MARKET_INFO[k].regulator}
+                      </div>
+                      <div className="cc-inforow">
+                        <span>Key laws</span>
+                        {MARKET_INFO[k].laws}
+                      </div>
+                    </div>
+                  )}
+                </div>
               ))}
               <button className="kf-tag cc-selectall" onClick={toggleSelectAll}>
                 {allSelected ? "Clear all" : "Select all"}

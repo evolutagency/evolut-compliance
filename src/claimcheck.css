@@ -17,6 +17,78 @@
   font-style: italic;
 }
 
+/* Per-market "i" info button + regulator popover */
+.cc-market { position: relative; display: inline-flex; }
+.cc-info {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  background: var(--panel);
+  color: var(--pine);
+  border: 1px solid var(--pine-line);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  z-index: 3;
+  transition: 0.12s;
+}
+.cc-info:hover { background: var(--pine-soft); border-color: var(--pine); }
+.cc-infobox {
+  position: absolute;
+  top: calc(100% + 9px);
+  left: 0;
+  width: 320px;
+  max-width: 82vw;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.18);
+  padding: 15px 17px;
+  z-index: 40;
+  text-align: left;
+  cursor: default;
+  animation: kfslide 0.16s;
+}
+.cc-infobox::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 16px;
+  width: 11px;
+  height: 11px;
+  background: var(--panel);
+  border-left: 1px solid var(--line);
+  border-top: 1px solid var(--line);
+  transform: rotate(45deg);
+}
+.cc-infotitle {
+  font-family: 'Fraunces', serif;
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.cc-inforow { font-size: 12px; line-height: 1.5; color: var(--soft); margin-top: 9px; }
+.cc-inforow span {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pine);
+  margin-bottom: 3px;
+}
+/* Right-edge chips: flip the popover so it doesn't run off-screen */
+.cc-market.flip .cc-infobox { left: auto; right: 0; }
+.cc-market.flip .cc-infobox::before { left: auto; right: 16px; }
+
 /* Verdict chip (pill with dot), mapped to the palette:
    prohibited=red, high risk=amber, needs context=neutral, ok=pine */
 .cc-verdict {
