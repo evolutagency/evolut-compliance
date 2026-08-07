@@ -22,7 +22,7 @@ export function citationGrounded(legalBasis: string, corpusLower: string): boole
   // Strong signal: distinctive regulatory identifiers.
   const ids =
     lb.match(
-      /\d{1,4}\/\d{2,4}|prop(?:osition)?\.?\s*65|bill\s*96|\bdmcc\b|\bpbv\b|\buwg\b|\bdshea\b|\brosca\b|\bcasl\b|\bnpn\b/g,
+      /\d{1,4}\/\d{2,4}|prop(?:osition)?\.?\s*65|bill\s*96|\bdmcc\b|\bpbv\b|\buwg\b|\bdshea\b|\brosca\b|\bcasl\b|\bnpn\b|\bfda\b|\bftc\b/g,
     ) || [];
   if (ids.length > 0) {
     return ids.some((id) => {

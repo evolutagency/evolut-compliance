@@ -5,7 +5,7 @@ import type { Finding } from "../api/_lib/contract.ts";
 
 const CORPUS = (
   "reg. (ec) 1924/2006 ... art. 12(c) ... directive 98/6/ec omnibus 2019/2161 ... " +
-  "pbv art. 16 ... uwg ... dmcc act 2024 ... dshea ... rosca ... npn ... " +
+  "pbv art. 16 ... uwg ... dmcc act 2024 ... dshea ... rosca ... npn ... fda ... ftc act §5 ... " +
   "eu register of nutrition and health claims ... gb nutrition and health claims register ... " +
   "marketing control act ... california prop 65 ... competition act"
 ).toLowerCase();
@@ -21,6 +21,12 @@ test("citationGrounded: real citation in the corpus passes", () => {
 test("citationGrounded: EU/GB Register citations pass", () => {
   assert.equal(citationGrounded("EU Register", CORPUS), true);
   assert.equal(citationGrounded("GB Register", CORPUS), true);
+});
+
+test("citationGrounded: US citations (FDA/DSHEA, FTC) pass", () => {
+  assert.equal(citationGrounded("FDA / DSHEA", CORPUS), true);
+  assert.equal(citationGrounded("FTC Act §5", CORPUS), true);
+  assert.equal(citationGrounded("FDA authorized health claim", CORPUS), true);
 });
 
 test("citationGrounded: fabricated regulation number fails", () => {

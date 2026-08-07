@@ -14,6 +14,7 @@ not the whole register. To move from "seed" to "authoritative", replace
 | Health Canada NHP / licensed claims | Health Canada — Licensed Natural Health Products Database (LNHPD) + monographs | Searchable DB / bulk export |
 | Norway limits | Lovdata — kosttilskuddforskriften + annexes | HTML/PDF |
 | Switzerland | FSVO permitted-claims list; PBV | HTML/PDF |
+| US FDA authorized/qualified health claims | FDA — 21 CFR 101.72–101.83 + qualified-claim letters | HTML/PDF (finite list) |
 | US Prop 65 | OEHHA chemical list | CSV |
 
 ## Steps

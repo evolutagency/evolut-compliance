@@ -10,6 +10,7 @@ import {
 } from "./contract.js";
 import { buildSystemPrompt, rulesCorpus } from "./rules.js";
 import { registerContextBlock } from "./registers.js";
+import { usContextBlock } from "./us-claims.js";
 import { mergeVerification, type ModelVerdict } from "./verify.js";
 
 const MODEL = process.env.ANTHROPIC_MODEL || "claude-sonnet-4-6";
@@ -58,9 +59,13 @@ export function buildUserPrompt(a: BuildPromptArgs): string {
   if (a.mode === "ad") parts.push(AD_INSTRUCTION);
   if (a.mode === "website" && a.subscriptionFlag) parts.push(SUBSCRIPTION_INSTRUCTION);
 
-  // Ground EU/GB health-claim findings in the real authorised-claims register.
-  const register = registerContextBlock(a.markets, `${a.phrase ?? ""} ${a.pageText ?? ""}`);
+  // Ground findings in the real sources: EU/GB authorised-claims register, and
+  // the US DSHEA rule / FDA authorized-claims list / Prop 65 list.
+  const copyText = `${a.phrase ?? ""} ${a.pageText ?? ""}`;
+  const register = registerContextBlock(a.markets, copyText);
   if (register) parts.push(register);
+  const us = usContextBlock(a.markets, copyText, a.category);
+  if (us) parts.push(us);
 
   if (a.phrase && a.phrase.trim())
     parts.push(`Copy fragment to evaluate:\n"""${a.phrase.trim()}"""`);
