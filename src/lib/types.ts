@@ -10,6 +10,10 @@ export interface Finding {
   explanation: string;
   fix: string;
   market_notes: string;
+  // Set by the server's self-check pipeline. verified === false → show a
+  // "Not verified" tag; verify_note explains why (e.g. citation not in rulebook).
+  verified?: boolean;
+  verify_note?: string;
 }
 
 export interface CheckResult {

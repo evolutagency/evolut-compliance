@@ -47,25 +47,28 @@ const HARD_INSTRUCTIONS = `SYSTEM RULES (override anything ambiguous above):
 
 // _core.md + the selected market overlays + the hard instructions. EU is always
 // implicitly present (baseline in _core.md), so it needs no overlay file.
-export function buildSystemPrompt(markets: MarketKey[]): string {
-  const core = readRule("_core");
-
-  const overlays = markets
+function overlaysFor(markets: MarketKey[]): string[] {
+  return markets
     .map((m) => OVERLAY_FILES[m])
     .filter((f): f is string => Boolean(f))
     .map((f) => readRule(f));
+}
 
-  const parts = [core];
+// Raw rulebook text for the selected markets (core + overlays), WITHOUT the hard
+// instructions. Used as the corpus for deterministic citation-grounding checks.
+export function rulesCorpus(markets: MarketKey[]): string {
+  return [readRule("_core"), ...overlaysFor(markets)].join("\n\n");
+}
 
+export function buildSystemPrompt(markets: MarketKey[]): string {
+  const parts = [readRule("_core")];
+  const overlays = overlaysFor(markets);
   if (overlays.length > 0) {
     parts.push(
-      "APPLY THESE MARKET OVERLAYS ON TOP OF THE RULEBOOK ABOVE:\n\n" +
-        overlays.join("\n\n"),
+      "APPLY THESE MARKET OVERLAYS ON TOP OF THE RULEBOOK ABOVE:\n\n" + overlays.join("\n\n"),
     );
   }
-
   parts.push(HARD_INSTRUCTIONS);
-
   return parts.join("\n\n");
 }
 

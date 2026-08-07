@@ -8,7 +8,9 @@ import {
   CATEGORY_LABELS,
   MARKET_LABELS,
 } from "./contract.js";
-import { buildSystemPrompt } from "./rules.js";
+import { buildSystemPrompt, rulesCorpus } from "./rules.js";
+import { registerContextBlock } from "./registers.js";
+import { mergeVerification, type ModelVerdict } from "./verify.js";
 
 const MODEL = process.env.ANTHROPIC_MODEL || "claude-sonnet-4-6";
 const TEMPERATURE = 0.2;
@@ -55,6 +57,11 @@ export function buildUserPrompt(a: BuildPromptArgs): string {
   );
   if (a.mode === "ad") parts.push(AD_INSTRUCTION);
   if (a.mode === "website" && a.subscriptionFlag) parts.push(SUBSCRIPTION_INSTRUCTION);
+
+  // Ground EU/GB health-claim findings in the real authorised-claims register.
+  const register = registerContextBlock(a.markets, `${a.phrase ?? ""} ${a.pageText ?? ""}`);
+  if (register) parts.push(register);
+
   if (a.phrase && a.phrase.trim())
     parts.push(`Copy fragment to evaluate:\n"""${a.phrase.trim()}"""`);
   if (a.pageText && a.pageText.trim())
@@ -98,28 +105,84 @@ export interface RunCheckResult {
   raw?: string;
 }
 
+// Independent self-check pass: a second model call, given the rulebook and the
+// findings, judges whether each finding is clearly grounded. Returns null on any
+// failure so verification never blocks the main answer.
+async function verifyWithModel(
+  rulesText: string,
+  findings: CheckResult["findings"],
+): Promise<ModelVerdict[] | null> {
+  if (findings.length === 0) return [];
+  try {
+    const system =
+      "You are an independent compliance verifier. Below is the RULEBOOK.\n\n" +
+      rulesText +
+      "\n\nYou will receive FINDINGS produced by another reviewer. For EACH finding decide whether it is " +
+      "clearly and correctly grounded in the rulebook: the legal_basis must be a real citation that appears " +
+      "in the rulebook and is correctly applied, the verdict must follow from the rulebook, and it must not be " +
+      "a shaky judgment call. Be skeptical — when uncertain, mark verified=false. Respond with ONLY JSON: " +
+      '{"verdicts":[{"index":0,"verified":true,"note":""}]} — set note (<=18 words) only when verified is false. No prose, no fences.';
+    const user =
+      "FINDINGS:\n" +
+      JSON.stringify(
+        findings.map((f, i) => ({
+          index: i,
+          quote: f.quote,
+          verdict: f.verdict,
+          legal_basis: f.legal_basis,
+          explanation: f.explanation,
+        })),
+      );
+    const text = await callModel(system, user, 900);
+    const cleaned = text.replace(/```json|```/g, "").trim();
+    const start = cleaned.indexOf("{");
+    const end = cleaned.lastIndexOf("}");
+    const slice = start !== -1 && end > start ? cleaned.slice(start, end + 1) : cleaned;
+    const parsed = JSON.parse(slice);
+    if (!parsed || !Array.isArray(parsed.verdicts)) return null;
+    return parsed.verdicts
+      .map((v: Record<string, unknown>) => ({
+        index: Number(v.index),
+        verified: v.verified !== false,
+        note: String(v.note ?? ""),
+      }))
+      .filter((v: ModelVerdict) => Number.isInteger(v.index));
+  } catch {
+    return null;
+  }
+}
+
+// Attach verified/verify_note to each finding (deterministic citation-grounding +
+// the model self-check).
+async function verify(result: CheckResult, markets: MarketKey[]): Promise<CheckResult> {
+  const corpus = rulesCorpus(markets);
+  const modelVerdicts = await verifyWithModel(corpus, result.findings);
+  result.findings = mergeVerification(result.findings, corpus.toLowerCase(), modelVerdicts);
+  return result;
+}
+
 // Calls Claude, parses, retries ONCE with a corrective instruction on bad JSON,
-// then falls back to returning the raw text.
+// then falls back to raw text. Every parsed result is run through the self-check.
 export async function runCheck(a: BuildPromptArgs): Promise<RunCheckResult> {
   const system = buildSystemPrompt(a.markets);
   const userPrompt = buildUserPrompt(a);
   const maxTokens = a.mode === "website" ? MAX_TOKENS_WEBSITE : MAX_TOKENS_AD;
 
   const first = await callModel(system, userPrompt, maxTokens);
-  const parsed = tolerantParse(first);
-  if (parsed) return { result: parsed };
+  let parsed = tolerantParse(first);
 
-  // Retry once with a corrective instruction before giving up.
-  const correctivePrompt =
-    userPrompt +
-    "\n\nYour previous reply was not valid JSON. Respond again with ONLY the JSON object " +
-    "described in your instructions — no prose, no markdown fences.";
-  const second = await callModel(system, correctivePrompt, maxTokens);
-  const parsed2 = tolerantParse(second);
-  if (parsed2) return { result: parsed2 };
+  if (!parsed) {
+    // Retry once with a corrective instruction before giving up.
+    const correctivePrompt =
+      userPrompt +
+      "\n\nYour previous reply was not valid JSON. Respond again with ONLY the JSON object " +
+      "described in your instructions — no prose, no markdown fences.";
+    const second = await callModel(system, correctivePrompt, maxTokens);
+    parsed = tolerantParse(second);
+    if (!parsed) return { raw: (second || first).trim() };
+  }
 
-  // Final fallback: hand back the raw text so the UI can render it.
-  return { raw: (second || first).trim() };
+  return { result: await verify(parsed, a.markets) };
 }
 
 export { MODEL };

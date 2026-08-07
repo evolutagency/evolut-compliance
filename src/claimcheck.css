@@ -154,6 +154,34 @@
 }
 .cc-fexplain { font-size: 13.5px; line-height: 1.55; color: var(--soft); }
 
+/* "Not verified" self-check tag */
+.cc-unverified {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--amber);
+  background: var(--amber-soft);
+  border: 1px solid #EAD7B4;
+  padding: 3px 9px;
+  border-radius: 20px;
+  cursor: help;
+  white-space: nowrap;
+}
+.cc-unverified-note {
+  margin-top: 8px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--amber);
+  background: var(--amber-soft);
+  border: 1px solid #EAD7B4;
+  border-radius: 8px;
+  padding: 7px 10px;
+}
+
 .cc-note {
   display: flex;
   gap: 9px;

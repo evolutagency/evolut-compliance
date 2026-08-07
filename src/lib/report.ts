@@ -29,9 +29,11 @@ export function buildReportText(opts: {
     ``,
     ...result.findings.map(
       (f, i) =>
-        `${i + 1}. "${f.quote}" — ${VERDICTS[f.verdict]?.label || f.verdict}\n` +
-        `   Basis: ${f.legal_basis}\n` +
+        `${i + 1}. "${f.quote}" — ${VERDICTS[f.verdict]?.label || f.verdict}` +
+        (f.verified === false ? " [NOT VERIFIED]" : "") +
+        `\n   Basis: ${f.legal_basis}\n` +
         `   Why: ${f.explanation}` +
+        (f.verified === false && f.verify_note ? `\n   Not verified: ${f.verify_note}` : "") +
         (f.market_notes && f.market_notes.length > 2
           ? `\n   Per market: ${f.market_notes}`
           : "") +

@@ -10,6 +10,10 @@ export interface Finding {
   explanation: string;
   fix: string;
   market_notes: string;
+  // Added by the server-side self-check pipeline (not returned by the model).
+  // verified === false → the UI shows a "Not verified" tag; verify_note explains why.
+  verified?: boolean;
+  verify_note?: string;
 }
 
 export interface CheckResult {

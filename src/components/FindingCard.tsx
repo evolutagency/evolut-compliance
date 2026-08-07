@@ -37,11 +37,24 @@ export default function FindingCard({ finding }: { finding: Finding }) {
         ) : (
           <div className="cc-fquote">&ldquo;{finding.quote}&rdquo;</div>
         )}
-        <span className={`cc-verdict v-${cls}`}>
-          <span className="dot" />
-          {v.label}
-        </span>
+        <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
+          {finding.verified === false && (
+            <span
+              className="cc-unverified"
+              title={finding.verify_note || "Not verified — route to a human before relying on it."}
+            >
+              ⚠ Not verified
+            </span>
+          )}
+          <span className={`cc-verdict v-${cls}`}>
+            <span className="dot" />
+            {v.label}
+          </span>
+        </div>
       </div>
+      {finding.verified === false && finding.verify_note && (
+        <div className="cc-unverified-note">{finding.verify_note}</div>
+      )}
 
       {finding.legal_basis && <div className="cc-basis">{finding.legal_basis}</div>}
       <div className="cc-fexplain">{finding.explanation}</div>
