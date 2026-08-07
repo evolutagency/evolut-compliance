@@ -295,11 +295,19 @@ export default function ClaimCheck({ email }: { email: string }) {
                       <div className="cc-infotitle">{MARKET_LABELS[k]}</div>
                       <div className="cc-inforow">
                         <span>Regulator</span>
-                        {MARKET_INFO[k].regulator}
+                        <ul className="cc-bullets">
+                          {MARKET_INFO[k].regulator.map((b, i) => (
+                            <li key={i}>{b}</li>
+                          ))}
+                        </ul>
                       </div>
                       <div className="cc-inforow">
                         <span>Key laws</span>
-                        {MARKET_INFO[k].laws}
+                        <ul className="cc-bullets">
+                          {MARKET_INFO[k].laws.map((b, i) => (
+                            <li key={i}>{b}</li>
+                          ))}
+                        </ul>
                       </div>
                     </div>
                   )}
