@@ -16,8 +16,11 @@ import { mergeVerification, type ModelVerdict } from "./verify.js";
 
 const MODEL = process.env.ANTHROPIC_MODEL || "claude-sonnet-4-6";
 const TEMPERATURE = 0.2;
-const MAX_TOKENS_AD = 1500;
-const MAX_TOKENS_WEBSITE = 4000;
+// Findings carry per-market notes + fixes and now richer source-grounding, so
+// multi-market checks need generous headroom to avoid truncated (unparseable) JSON.
+const MAX_TOKENS_AD = 3000;
+const MAX_TOKENS_WEBSITE = 5000;
+const MAX_TOKENS_RETRY_CAP = 8000;
 
 // Extra guidance applied only in Ad copy check mode.
 const AD_INSTRUCTION =
@@ -179,12 +182,15 @@ export async function runCheck(a: BuildPromptArgs): Promise<RunCheckResult> {
   let parsed = tolerantParse(first);
 
   if (!parsed) {
-    // Retry once with a corrective instruction before giving up.
+    // Bad JSON is usually either stray prose/fences or a truncated (too-long)
+    // reply — so retry once with a corrective instruction AND more output room.
     const correctivePrompt =
       userPrompt +
-      "\n\nYour previous reply was not valid JSON. Respond again with ONLY the JSON object " +
-      "described in your instructions — no prose, no markdown fences.";
-    const second = await callModel(system, correctivePrompt, maxTokens);
+      "\n\nYour previous reply was not valid JSON (it may have been cut off). Respond again with ONLY the " +
+      "complete JSON object described in your instructions — no prose, no markdown fences. Keep each finding " +
+      "concise so the whole object fits.";
+    const retryTokens = Math.min(maxTokens * 2, MAX_TOKENS_RETRY_CAP);
+    const second = await callModel(system, correctivePrompt, retryTokens);
     parsed = tolerantParse(second);
     if (!parsed) return { raw: (second || first).trim() };
   }
