@@ -52,6 +52,19 @@ test("recovers JSON wrapped in markdown fences and preamble", () => {
   assert.equal(r!.findings[0].verdict, "HIGH_RISK");
 });
 
+test("salvages complete findings from a TRUNCATED reply (no raw dump)", () => {
+  // Mimics a response cut off mid-way through the second finding.
+  const truncated =
+    '{"overall":"Several risky cosmetic claims.","findings":[' +
+    '{"quote":"stellt die Hautschutzbarriere wieder her","verdict":"HIGH_RISK","legal_basis":"Directive 2001/83/EC","explanation":"implies a therapeutic effect","fix":"soften wording","market_notes":""},' +
+    '{"quote":"hemmt einen Neurotransmitter","verdict":"PROHIBITED",';
+  const r = tolerantParse(truncated);
+  assert.ok(r, "should recover the one complete finding");
+  assert.equal(r!.findings.length, 1);
+  assert.equal(r!.findings[0].verdict, "HIGH_RISK");
+  assert.match(r!.overall, /cosmetic/i);
+});
+
 test("returns null on genuinely malformed output (triggers retry/raw fallback)", () => {
   assert.equal(tolerantParse("I'm sorry, I cannot help with that."), null);
   assert.equal(tolerantParse("{ findings: [ oops not json"), null);

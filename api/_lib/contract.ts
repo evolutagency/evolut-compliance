@@ -84,7 +84,72 @@ export function tolerantParse(text: string): CheckResult | null {
       // try next candidate
     }
   }
-  return null;
+
+  // Last resort: the reply was likely truncated (cut off mid-JSON). Salvage the
+  // complete finding objects that DID come through rather than dumping raw text.
+  return salvage(cleaned);
+}
+
+// Recover a usable result from truncated JSON: extract "overall" and every
+// COMPLETE finding object from the findings array, dropping any incomplete
+// trailing one. Returns null only if nothing usable was recovered.
+function salvage(cleaned: string): CheckResult | null {
+  const findingsKey = cleaned.indexOf('"findings"');
+  if (findingsKey === -1) return null;
+  const arrStart = cleaned.indexOf("[", findingsKey);
+  if (arrStart === -1) return null;
+
+  const findings: unknown[] = [];
+  let i = arrStart + 1;
+  while (i < cleaned.length) {
+    const objStart = cleaned.indexOf("{", i);
+    if (objStart === -1) break;
+    // Walk to the matching close brace, respecting strings/escapes.
+    let depth = 0;
+    let inStr = false;
+    let esc = false;
+    let objEnd = -1;
+    for (let j = objStart; j < cleaned.length; j++) {
+      const ch = cleaned[j];
+      if (inStr) {
+        if (esc) esc = false;
+        else if (ch === "\\") esc = true;
+        else if (ch === '"') inStr = false;
+      } else if (ch === '"') inStr = true;
+      else if (ch === "{") depth++;
+      else if (ch === "}") {
+        depth--;
+        if (depth === 0) {
+          objEnd = j;
+          break;
+        }
+      }
+    }
+    if (objEnd === -1) break; // incomplete trailing object → stop
+    try {
+      findings.push(JSON.parse(cleaned.slice(objStart, objEnd + 1)));
+    } catch {
+      // skip an unparseable object
+    }
+    i = objEnd + 1;
+    // Stop cleanly if the findings array closes before the next object.
+    const closeBracket = cleaned.indexOf("]", i);
+    const nextObj = cleaned.indexOf("{", i);
+    if (closeBracket !== -1 && (nextObj === -1 || closeBracket < nextObj)) break;
+  }
+
+  if (findings.length === 0) return null;
+
+  const overallMatch = cleaned.match(/"overall"\s*:\s*"((?:[^"\\]|\\.)*)"/);
+  let overall = "";
+  if (overallMatch) {
+    try {
+      overall = JSON.parse(`"${overallMatch[1]}"`);
+    } catch {
+      overall = overallMatch[1];
+    }
+  }
+  return normalise({ overall, findings, missing_context: "" });
 }
 
 // Accept only well-formed results; coerce/validate each finding so downstream
