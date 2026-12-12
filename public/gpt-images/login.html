@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Connect Claude to GPT Images | Evolut</title>
+<link rel="stylesheet" href="/gpt-images/login.css">
+</head>
+<body>
+<main>
+  <p class="brand">Evolut</p>
+  <h1>Connect Claude to GPT Images</h1>
+  <p>Sign in with your Creative Planner email and password. Claude will then be able to make images with the agency's OpenAI account in your name.</p>
+  <p id="destination" class="destination" hidden></p>
+  <form id="form" method="post" hidden>
+    <label for="email">Work email</label>
+    <input id="email" name="email" type="email" autocomplete="username" required>
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+    <button id="submit" type="submit">Sign in and connect</button>
+  </form>
+  <p id="message" role="alert"></p>
+  <noscript>This page needs JavaScript to sign you in.</noscript>
+</main>
+<script src="/gpt-images/login.js"></script>
+</body>
+</html>
