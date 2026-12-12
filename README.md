@@ -262,21 +262,3 @@ measured, improvable number instead of a promise.
 
 _Pre-screening only — not legal advice. Route borderline or high-stakes items to the
 compliance lead._
-
-## GPT Images connector (Claude)
-
-A Claude connector that makes and edits images with OpenAI and shows them in the
-chat. It is separate from the compliance tool and only shares this site for its
-login page, because Supabase functions cannot serve web pages.
-
-- **Login page and metadata:** `public/gpt-images/`, `public/.well-known/`, and
-  the headers in `vercel.json`. Deployed with this site.
-- **Server:** `supabase/functions/gpt-images/`. Runs in the
-  **evolut-creative-planner** Supabase project, not this app's project. Deploy it
-  with JWT verification off, since it checks logins itself. Merging to `main`
-  does not deploy it.
-- **Database:** `migration.sql` in that folder, already applied to that project.
-- **Secret:** `OPENAI_API_KEY` in that project's Edge Function secrets.
-- **Daily limits:** constants at the top of `index.ts`.
-- **Connector URL for Claude:**
-  `https://yjhepqynnrtgapdgpnab.supabase.co/functions/v1/gpt-images/mcp`
