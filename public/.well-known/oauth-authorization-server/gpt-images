@@ -1,0 +1,12 @@
+{
+  "issuer": "https://compliance.evolutagency.com/gpt-images",
+  "authorization_endpoint": "https://compliance.evolutagency.com/gpt-images/login.html",
+  "token_endpoint": "https://yjhepqynnrtgapdgpnab.supabase.co/functions/v1/gpt-images/token",
+  "registration_endpoint": "https://yjhepqynnrtgapdgpnab.supabase.co/functions/v1/gpt-images/register",
+  "response_types_supported": ["code"],
+  "grant_types_supported": ["authorization_code", "refresh_token"],
+  "code_challenge_methods_supported": ["S256"],
+  "token_endpoint_auth_methods_supported": ["none"],
+  "scopes_supported": ["images"],
+  "authorization_response_iss_parameter_supported": true
+}
